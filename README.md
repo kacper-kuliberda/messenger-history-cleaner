@@ -1,5 +1,7 @@
 # Messenger History Cleaner
 
+[![test](https://github.com/kacper-kuliberda/messenger-history-cleaner/actions/workflows/test.yml/badge.svg)](https://github.com/kacper-kuliberda/messenger-history-cleaner/actions/workflows/test.yml)
+
 > [!WARNING]
 > **This is vibecoded.** It was written with an AI coding agent over one afternoon,
 > tested against a fake Messenger and then on one real account.

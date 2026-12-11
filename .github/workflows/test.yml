@@ -1,0 +1,43 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Manifest is valid JSON with the expected shape
+        run: |
+          node -e '
+            const m = JSON.parse(require("fs").readFileSync("extension/manifest.json", "utf8"));
+            const fail = (msg) => { console.error(msg); process.exit(1); };
+            if (m.manifest_version !== 3) fail("manifest_version must be 3");
+            const hosts = m.host_permissions || [];
+            const allowed = ["https://www.messenger.com/*", "https://www.facebook.com/messages/*"];
+            const extra = hosts.filter((h) => !allowed.includes(h));
+            if (extra.length) fail("host_permissions widened: " + extra.join(", ") + " (see AGENTS.md rule 7)");
+            console.log("manifest ok");
+          '
+
+      - name: Syntax check
+        run: npm run check && node --check tools/probe.js
+
+      - name: Engine tests
+        run: npm test
