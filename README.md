@@ -1,0 +1,99 @@
+# Messenger History Cleaner
+
+> [!WARNING]
+> **This is vibecoded.** It was written with an AI coding agent over one afternoon,
+> tested against a fake Messenger and then on one real account.
+>
+> **It can stop working at any moment.** It calls Messenger's *internal* web-client
+> code, not a public API. Meta renames and reshuffles those internals whenever it
+> ships an update, without notice. When that happens, the fix is usually small: see
+> [Fixing it when Messenger changes](#fixing-it-when-messenger-changes).
+>
+> Unsending is permanent. Start with a dry run and a small limit. Use at your own risk.
+
+A Chrome extension that unsends **your own** Facebook Messenger messages for
+everyone, chat by chat, walking each chosen chat back to its very first message.
+Chats you mark **Keep** (family, friends, anything you care about) are never touched.
+
+Facebook keeps your whole message history until you remove it, and "Delete chat"
+only removes your copy: the other person still has everything. This removes your
+side of the conversation from their copy too.
+
+## What it does
+
+- **Pick chats from a list.** Nothing is cleaned unless you tick it.
+- **Keep (protect) chats.** Protected chats can't be ticked, the engine refuses them
+  as a second check, and the list is remembered between visits.
+- **Full history.** Reads a batch, unsends your messages in it, asks Messenger for
+  the next older batch, and repeats until the first message or your "Stop at" date.
+- **Encrypted chats included.** An encrypted one-to-one chat is paired with its
+  older unencrypted history, which usually holds the pre-2024 messages.
+- **Date window.** "Older than 1 year", a custom date, and an optional stop date.
+- **Dry run** (on by default) counts what would be removed and how far back it reached.
+- **Gentle.** One message at a time with a delay, backs off when Facebook pushes back,
+  pauses itself after 5 failures in a row, and has a per-run limit.
+- **Local.** No server, no telemetry, no network requests of its own. Permissions are
+  limited to `messenger.com` and `facebook.com/messages`.
+
+It only unsends messages **you** sent. Other people's messages are never touched.
+Each unsent message leaves "You unsent a message" in the chat.
+
+## Install
+
+1. Download or clone this repo.
+2. Open `chrome://extensions` (Chrome, Edge, Brave or another Chromium browser).
+3. Turn on **Developer mode** and click **Load unpacked**, then pick the `extension` folder.
+4. Open (or reload) https://www.messenger.com and click the blue **MHC** button
+   (or the extension's toolbar icon). Wait for **connected**.
+
+## Use
+
+1. **Load chat list**, or **Load all conversations** to pull in the whole inbox.
+2. Click **Keep** on every chat you want to protect.
+3. Tick the chats to clean.
+4. Choose **older than** (e.g. 1 year), leave **Dry run** on, and press Start.
+   - **Yours** is how many of your messages it found.
+   - **Back to** is the oldest date it reached. If it stops at a recent date,
+     loading older history failed for that chat (see below).
+5. Untick **Dry run**, set **Max per run** to about 10, run it, and check on your phone
+   that those messages show as unsent. Then raise the limit.
+
+Spread big clean-ups over several days. Thousands of unsends in a row can earn a
+temporary block from Facebook.
+
+## Fixing it when Messenger changes
+
+Symptoms and where to look:
+
+| Symptom | Likely cause |
+|---|---|
+| Panel stays "not connected" | `page.js` didn't load: reload the tab, check the console |
+| Chat list is empty or errors | thread/participant/contact tables or `loadMoreLSThreads` changed |
+| "Back to" stays recent | history loader changed (`LSIssueMessagesRangeQueryStoredProcedure` or `mpsLoadMessages`) |
+| Found messages but every removal fails | unsend procedure changed (`LSOptimisticUnsendMessageStoredProcedure` or `sendRevokeMsg`) |
+| Finds 0 of your messages | message field names changed (`senderId`, `timestampMs`, `messageId`) |
+
+1. In the panel, open **Diagnose → Report**. It lists which internal modules are
+   present and the field names of a message row (names and types only, never content).
+2. Paste [`tools/probe.js`](tools/probe.js) into the DevTools console on messenger.com
+   to search the client's modules for new names.
+3. All internal names live in one place: the `MOD` table at the top of
+   [`extension/page.js`](extension/page.js).
+
+Using an AI coding agent? Point it at [`AGENTS.md`](AGENTS.md): it explains the
+architecture, the safety rules that must not change, and the repair workflow.
+
+## Development
+
+```sh
+npm test       # engine tests against a fake Messenger client (Node 18+)
+npm run check  # syntax check
+```
+
+## Credits
+
+The Messenger internals (module names and how to call them) come from the research
+in [messenger-unsend](https://github.com/jakariatanjim-svg/messenger-unsend) (MIT).
+The history walk, protected chats, chat pairing, panel and tests are new.
+
+Not affiliated with Meta. Licensed under MIT, see [LICENSE](LICENSE).

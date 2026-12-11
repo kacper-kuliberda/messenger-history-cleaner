@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Messenger History Cleaner",
+  "version": "0.1.0",
+  "description": "Unsend your own Messenger messages for everyone, chat by chat, all the way back. Protected chats are never touched. Runs locally.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": [
+    "https://www.messenger.com/*",
+    "https://www.facebook.com/messages/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Messenger History Cleaner" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.messenger.com/*", "https://www.facebook.com/messages/*"],
+      "js": ["page.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": ["https://www.messenger.com/*", "https://www.facebook.com/messages/*"],
+      "js": ["panel.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}
