@@ -42,12 +42,71 @@ Each unsent message leaves "You unsent a message" in the chat.
 
 ## Install
 
-1. Download or clone this repo.
-2. Open `chrome://extensions` (Chrome, Edge, Brave or another Chromium browser).
-3. Turn on **Developer mode** and click **Load unpacked**, then pick the `extension` folder.
-4. Open (or reload) https://www.messenger.com. A round blue **MHC** button appears
-   in the **bottom-right corner of the page**: click it to open the panel (clicking the
-   extension's toolbar icon also works). Wait for the status to say **connected**.
+The extension isn't in any extension store. You load it yourself from this repo, as an
+unpacked (unsigned) extension. First, download or clone the repo
+(**Code → Download ZIP**, then unzip it).
+
+The same `extension` folder works in both Chromium browsers and Firefox.
+
+### Chrome, Edge, Brave and other Chromium browsers (version 121+)
+
+1. Open the extensions page: `chrome://extensions` (Edge: `edge://extensions`,
+   Brave: `brave://extensions`).
+2. Turn on **Developer mode** (a toggle on the page; in Edge it's in the left sidebar).
+3. Click **Load unpacked** and select the `extension` folder (the one containing
+   `manifest.json`).
+
+It stays installed across restarts. To update, replace the files and click the reload
+icon ↻ on the extension's card. Chrome may show a banner about developer-mode
+extensions on startup; that's expected for unpacked extensions.
+
+Docs: [Chrome: load an unpacked extension](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) ·
+[Edge: sideload an extension](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading)
+
+### Firefox (version 140+)
+
+Regular Firefox only keeps **signed** extensions installed, and this one isn't signed.
+You have two options:
+
+**A. Temporary add-on (any Firefox, quickest).** It's removed when Firefox restarts,
+so redo it each session.
+
+1. Open `about:debugging`, then click **This Firefox**.
+2. Click **Load Temporary Add-on…** and select `manifest.json` inside the `extension`
+   folder (any file in that folder works).
+
+**B. Permanent install (Firefox Developer Edition or Nightly only).** These editions
+can turn off the signature requirement; regular Firefox can't.
+
+1. In `about:config`, set `xpinstall.signatures.required` to `false`.
+2. Package the folder as an `.xpi` (a zip of the folder's *contents*):
+
+   ```powershell
+   Compress-Archive -Path extension\* -DestinationPath messenger-history-cleaner.zip -Force
+   Rename-Item messenger-history-cleaner.zip messenger-history-cleaner.xpi
+   ```
+
+   ```sh
+   (cd extension && zip -r ../messenger-history-cleaner.xpi .)
+   ```
+
+3. Open `about:addons`, click the gear icon ⚙ → **Install Add-on From File…**, and
+   pick the `.xpi`.
+
+**Site access:** if the panel never says "connected", open `about:addons` → Messenger
+History Cleaner → **Permissions** and allow access to messenger.com and facebook.com.
+
+Docs: [Temporary installation in Firefox](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) ·
+[Add-on signing in Firefox](https://support.mozilla.org/kb/add-on-signing-in-firefox) ·
+[Manage extension permissions](https://support.mozilla.org/kb/manage-optional-permissions-extensions) ·
+[Signing and distribution](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)
+(self-distributed "unlisted" signing is free, if you want a permanent install on regular Firefox)
+
+### Open the panel
+
+Open (or reload) https://www.messenger.com. A round blue **MHC** button appears in the
+**bottom-right corner of the page**: click it to open the panel (clicking the
+extension's toolbar icon also works). Wait for the status to say **connected**.
 
 ## Use
 
@@ -109,7 +168,13 @@ architecture, the safety rules that must not change, and the repair workflow.
 ```sh
 npm test       # engine tests against a fake Messenger client (Node 18+)
 npm run check  # syntax check
+npx web-ext lint --source-dir extension --self-hosted   # Firefox linter (CI runs it too)
 ```
+
+The manifest serves both browsers: Chrome uses `background.service_worker`, Firefox uses
+`background.scripts` ([MDN: cross-browser background scripts](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background)).
+Firefox also needs `browser_specific_settings.gecko` (extension id, minimum version,
+and the [data collection declaration](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/), which is `none`).
 
 ## Credits
 

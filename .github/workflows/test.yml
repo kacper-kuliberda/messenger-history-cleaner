@@ -33,6 +33,10 @@ jobs:
             const allowed = ["https://www.messenger.com/*", "https://www.facebook.com/messages/*"];
             const extra = hosts.filter((h) => !allowed.includes(h));
             if (extra.length) fail("host_permissions widened: " + extra.join(", ") + " (see AGENTS.md rule 7)");
+            const bg = m.background || {};
+            if (!bg.service_worker || !Array.isArray(bg.scripts)) fail("background needs both service_worker (Chrome) and scripts (Firefox)");
+            const gecko = (m.browser_specific_settings || {}).gecko || {};
+            if (!gecko.id) fail("browser_specific_settings.gecko.id is required for Firefox");
             console.log("manifest ok");
           '
 
@@ -41,3 +45,18 @@ jobs:
 
       - name: Engine tests
         run: npm test
+
+  firefox-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Mozilla's official extension linter, fetched per run (no dependency in the repo).
+      # Fails on errors; warnings are shown but don't fail the build.
+      - name: web-ext lint
+        run: npx --yes web-ext@8 lint --source-dir extension --self-hosted

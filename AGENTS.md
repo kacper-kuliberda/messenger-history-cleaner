@@ -23,8 +23,12 @@ renamed internal, update it, keep every safety rule intact.
 
 ```
 extension/
-  manifest.json   MV3. page.js runs in the page's MAIN world at document_start,
-                  panel.js in the isolated world at document_idle.
+  manifest.json   MV3, one manifest for Chromium (121+) and Firefox (140+). page.js
+                  runs in the page's MAIN world at document_start, panel.js in the
+                  isolated world at document_idle. Keep both background keys
+                  (service_worker for Chrome, scripts for Firefox) and the
+                  browser_specific_settings.gecko block; CI checks both and runs
+                  `web-ext lint`. Use only chrome.* APIs that Firefox also supports.
   background.js   Toolbar button: toggles the panel, or injects both scripts if the
                   tab predates the install.
   page.js         Engine. All Meta internals are here; the MOD table at the top
