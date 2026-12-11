@@ -2,11 +2,6 @@ MIT License
 
 Copyright (c) 2026 Kacper Kuliberda
 
-Portions of extension/page.js (the Messenger internal module names and the
-call shapes used to load history and to unsend messages) are derived from
-messenger-unsend (https://github.com/jakariatanjim-svg/messenger-unsend),
-which is published under the MIT License. Copyright (c) its contributors.
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

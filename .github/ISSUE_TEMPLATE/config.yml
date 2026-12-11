@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to fix it yourself
+    url: https://github.com/kacper-kuliberda/messenger-history-cleaner#fixing-it-when-messenger-changes
+    about: Symptom table and repair steps, also usable by an AI coding agent (see AGENTS.md).

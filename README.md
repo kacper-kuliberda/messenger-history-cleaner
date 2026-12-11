@@ -117,4 +117,5 @@ The Messenger internals (module names and how to call them) come from the resear
 in [messenger-unsend](https://github.com/jakariatanjim-svg/messenger-unsend) (MIT).
 The history walk, protected chats, chat pairing, panel and tests are new.
 
-Not affiliated with Meta. Licensed under MIT, see [LICENSE](LICENSE).
+Not affiliated with Meta. Licensed under MIT, see [LICENSE](LICENSE); third-party
+attribution is in [NOTICE](NOTICE).

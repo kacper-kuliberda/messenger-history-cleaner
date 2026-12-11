@@ -1,0 +1,86 @@
+name: It stopped working (Messenger changed)
+description: Scanning, history loading or unsending fails. Usually caused by a Messenger update.
+title: "[broken] "
+labels: ["broken"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Messenger changes its internals often, and a good report makes the fix quick.
+
+        > [!CAUTION]
+        > **Don't paste private content.** No message text, names, profile links, user ids or screenshots of chats.
+        > The Diagnose report and `tools/probe.js` only print field names and module names, never content;
+        > still glance over what you paste.
+
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: What happens?
+      options:
+        - Panel stays "not connected"
+        - Chat list is empty or shows an error
+        - '"Back to" stays at a recent date (older history does not load)'
+        - Messages are found, but removals fail
+        - Finds 0 of my messages
+        - Something else
+    validations:
+      required: true
+
+  - type: dropdown
+    id: chat-kind
+    attributes:
+      label: Which kind of chat?
+      multiple: true
+      options:
+        - Encrypted one-to-one
+        - Unencrypted / older history
+        - Group
+        - Not sure
+
+  - type: textarea
+    id: diagnose
+    attributes:
+      label: Diagnose report
+      description: In the panel, open **Diagnose → Report**, press **Copy**, and paste it here.
+      render: json
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Activity log
+      description: The error lines from the panel's log under **3 · Run**. Remove any chat names.
+      render: text
+
+  - type: textarea
+    id: probe
+    attributes:
+      label: probe.js output (optional, very helpful)
+      description: Paste [`tools/probe.js`](https://github.com/kacper-kuliberda/messenger-history-cleaner/blob/main/tools/probe.js) into the DevTools console on messenger.com and paste the console output.
+      render: text
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: e.g. Chrome 143, Edge 142, Brave 1.85
+    validations:
+      required: true
+
+  - type: dropdown
+    id: site
+    attributes:
+      label: Which address do you use?
+      options:
+        - www.messenger.com
+        - www.facebook.com/messages
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Extension version
+      description: The commit or date you downloaded, if you know it.
