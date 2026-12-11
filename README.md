@@ -43,8 +43,9 @@ Each unsent message leaves "You unsent a message" in the chat.
 1. Download or clone this repo.
 2. Open `chrome://extensions` (Chrome, Edge, Brave or another Chromium browser).
 3. Turn on **Developer mode** and click **Load unpacked**, then pick the `extension` folder.
-4. Open (or reload) https://www.messenger.com and click the blue **MHC** button
-   (or the extension's toolbar icon). Wait for **connected**.
+4. Open (or reload) https://www.messenger.com. A round blue **MHC** button appears
+   in the **bottom-right corner of the page**: click it to open the panel (clicking the
+   extension's toolbar icon also works). Wait for the status to say **connected**.
 
 ## Use
 
@@ -57,6 +58,24 @@ Each unsent message leaves "You unsent a message" in the chat.
      loading older history failed for that chat (see below).
 5. Untick **Dry run**, set **Max per run** to about 10, run it, and check on your phone
    that those messages show as unsent. Then raise the limit.
+
+### Tuning the delay
+
+**Delay between removals** defaults to 1500 ms. That is deliberately slow: about
+30 messages a minute once the random extra wait is added, so 10,000 messages take
+roughly 5–6 hours.
+
+Going lower is tempting, but too small a delay makes requests start timing out
+and failing. After 5 failures in a row the run pauses itself. Where that limit
+sits depends on your connection, your account and Facebook's mood that day, so
+**tune it yourself**:
+
+1. Start at the default and run a batch of 50–100.
+2. If the log shows no failures, lower it a little (e.g. 1500 → 1200 → 1000) and
+   run another batch.
+3. As soon as timeouts or failures show up, go back up a step or two and stay there.
+
+The minimum is 300 ms; a random extra of up to 50% is added to each wait.
 
 Spread big clean-ups over several days. Thousands of unsends in a row can earn a
 temporary block from Facebook.
